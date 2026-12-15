@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct Song: Identifiable{
+struct Song: Identifiable, Hashable{
     let id = UUID()
     let title : String
     let artist : String
@@ -25,7 +25,7 @@ struct ContentView: View {
             Tab("Artist",systemImage: "person")
             {
                 ArtistView()
-            }
+            }.badge(2)
             Tab("Album",systemImage: "opticaldisc")
             {
                 AlbumView()
@@ -48,17 +48,51 @@ struct SongView : View {
         Song(title: "다시 숨쉬기", artist: "NEVERMORE", rating: 5, lyrics: "숨이 멎을 듯한 어둠 뒤에 찾아온 너의 미소")
     ]
     var body: some View {
-        List(songs) {
-            song in
-            VStack(alignment: .leading, spacing: 4)
+        NavigationStack{
+            List(songs) {
+                song in
+                NavigationLink(value : song){
+                    VStack(alignment: .leading, spacing: 4)
+                    {
+                        Text(song.title)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(song.artist)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }.navigationDestination(for: Song.self)
             {
-                Text(song.title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                Text(song.artist)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                song in SongDetailView(song : song)
             }
+        }
+    }
+}
+
+struct SongDetailView : View {
+    
+    let song : Song
+    var body: some View {
+        ScrollView{
+            VStack(alignment: .leading, spacing: 32)
+            {
+                HStack
+                {
+                    Text(song.artist)
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Text(" ⭐ \(song.rating)")
+                        .font(.title2)
+                }
+                .padding()
+                VStack
+                {
+                    Text(song.lyrics)
+                }.padding()
+            }.navigationTitle(song.title)
+                .navigationBarTitleDisplayMode(.large)
         }
     }
 }
@@ -70,9 +104,23 @@ struct ArtistView : View {
 }
 
 struct AlbumView : View {
+    @State private var path  = NavigationPath()
     var body: some View
         {
-            Text("앨범 화면")
+            NavigationStack(path : $path)
+            {
+                VStack{
+                    Text("앨범 화면")
+                    Button("추천 앨범 신곡")
+                    {
+                        let newSong = Song(title: "너에 마지막은", artist: "다비치", rating: 1, lyrics: "하루에 하나씩 잊어볼게 그래볼게 매일 이럼 다짐을 해 습관처럼")
+                        path.append(newSong)
+                    }.navigationDestination(for: Song.self)
+                    {
+                        song in SongDetailView(song: song)
+                    }
+                }
+            }
         }
     }
 
