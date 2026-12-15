@@ -7,39 +7,36 @@
 
 import SwiftUI
 
-enum Routes
-{
-    case artist
-    case album
-}
+
 
 struct ContentView: View {
     var body: some View {
-        NavigationStack
-        {
-            NavigationLink(value: Routes.artist)
+        TabView{
+            Tab("Songs",systemImage: "list.bullet")
             {
-                Text("Artist 화면으로 이동")
+                SongView()
             }
-            NavigationLink(value: Routes.album)
+            Tab("Artist",systemImage: "person")
             {
-                Text("Album 화면으로 이동")
-            }.navigationDestination(for: Routes.self)
+                ArtistView()
+            }
+            Tab("Album",systemImage: "opticaldisc")
             {
-                target in switch(target){
-                case .artist:
-                    ArtistView()
-                case .album:
-                    AlbumView()
-                }
-            }.navigationTitle("Song")
+                AlbumView()
+            }.badge("!")
         }
     }
 }
+
+struct SongView : View {
+    var body: some View {
+        Text("노래 화면")
+    }
+}
+
 struct ArtistView : View {
     var body: some View {
         Text("가수 화면")
-            .navigationTitle("아티스트")
     }
 }
 
@@ -47,7 +44,6 @@ struct AlbumView : View {
     var body: some View
         {
             Text("앨범 화면")
-                .navigationTitle("앨범")
         }
     }
 
